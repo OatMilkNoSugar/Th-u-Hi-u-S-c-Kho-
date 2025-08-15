@@ -1,0 +1,483 @@
+# Create a single-file responsive website: index.html
+html_content = r"""<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Thấu Hiểu Sức Khỏe</title>
+  <meta name="description" content="Một trang web nhỏ, thân thiện giúp bạn thấu hiểu sức khỏe thể chất, tinh thần và lối sống — kèm check-in hằng ngày và kế hoạch hành động.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%2300a389' d='M50 10c17 0 31 14 31 31S67 72 50 89 19 58 19 41 33 10 50 10z'/%3E%3C/svg%3E">
+  <style>
+    :root{
+      --bg: #0e1116;
+      --card: #151a23;
+      --muted: #9aa4b2;
+      --text: #e7ecf2;
+      --accent: #00c2a8;
+      --accent-2: #7cf6e6;
+      --danger: #ff6b6b;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --radius: 14px;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --font: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    }
+    @media (prefers-color-scheme: light){
+      :root{
+        --bg: #f6f7f9;
+        --card: #ffffff;
+        --muted: #5b6b7a;
+        --text: #0f1720;
+        --shadow: 0 10px 30px rgba(10, 30, 70, .08);
+      }
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; background: radial-gradient(1200px 600px at 10% -10%, rgba(0,194,168,.15), transparent 60%),
+                         radial-gradient(900px 500px at 100% 0%, rgba(124,246,230,.12), transparent 60%),
+                         var(--bg);
+      color:var(--text); font: 16px/1.6 var(--font);
+      -webkit-font-smoothing:antialiased; text-rendering: optimizeLegibility;
+    }
+    a{color:var(--accent); text-decoration:none}
+    a:hover{opacity:.9; text-decoration:underline}
+    /* Header */
+    header{
+      position:sticky; top:0; z-index:10;
+      backdrop-filter:saturate(140%) blur(8px);
+      background: color-mix(in oklab, var(--bg) 80%, transparent);
+      border-bottom: 1px solid color-mix(in oklab, var(--text) 12%, transparent);
+    }
+    .wrap{max-width:1100px; margin:0 auto; padding:0 20px}
+    .nav{
+      display:flex; align-items:center; justify-content:space-between;
+      height:64px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:.2px;
+    }
+    .logo{
+      width:28px; height:28px; display:grid; place-items:center; border-radius:8px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: var(--shadow);
+    }
+    .nav a{font-weight:600}
+    /* Hero */
+    .hero{
+      padding:72px 0 36px;
+      display:grid; gap:12px;
+    }
+    .hero h1{
+      margin:0; font-size:clamp(28px, 4vw, 44px); line-height:1.15;
+      letter-spacing:.3px;
+    }
+    .hero p{color:var(--muted); margin:0; max-width:60ch}
+    .cta{
+      margin-top:18px; display:flex; flex-wrap:wrap; gap:12px;
+    }
+    .btn{
+      padding:12px 18px; border-radius:12px; border:1px solid transparent;
+      background:linear-gradient(135deg, var(--accent), var(--accent-2));
+      color:#00221d; font-weight:700; letter-spacing:.3px;
+      transition: transform .15s ease, filter .2s ease;
+      cursor:pointer;
+    }
+    .btn.secondary{
+      background:transparent; color:var(--text); border-color: color-mix(in oklab, var(--text) 16%, transparent);
+    }
+    .btn:focus-visible{outline:3px solid color-mix(in oklab, var(--accent) 50%, white)}
+    .btn:hover{transform: translateY(-1px)}
+    /* Sections */
+    section{padding:28px 0}
+    .grid{
+      display:grid; gap:18px;
+      grid-template-columns: repeat(12, 1fr);
+    }
+    .card{
+      grid-column: span 4;
+      background: var(--card); border:1px solid color-mix(in oklab, var(--text) 10%, transparent);
+      border-radius: var(--radius); padding:20px; box-shadow: var(--shadow);
+    }
+    .card h3{margin-top:0}
+    .pill{
+      display:inline-block; padding:.2rem .6rem; border-radius:999px;
+      background: color-mix(in oklab, var(--text) 10%, transparent);
+      color: color-mix(in oklab, var(--text) 80%, transparent);
+      font-size:.8rem; font-weight:700; letter-spacing:.25px;
+    }
+    .kpis{
+      display:flex; gap:12px; flex-wrap:wrap; margin:6px 0 0;
+    }
+    .kpi{
+      background: color-mix(in oklab, var(--text) 8%, transparent);
+      border-radius: 10px; padding:10px 12px; display:flex; align-items:center; gap:10px;
+      font-weight:600;
+    }
+    .kpi svg{width:18px; height:18px}
+    /* Check-in */
+    .panel{
+      grid-column: span 8;
+      background: var(--card); border:1px solid color-mix(in oklab, var(--text) 10%, transparent);
+      border-radius: var(--radius); padding:20px; box-shadow: var(--shadow);
+    }
+    .side{
+      grid-column: span 4;
+    }
+    .field{margin:10px 0}
+    .field label{display:block; font-weight:700; margin-bottom:6px}
+    .field input[type="range"]{width:100%}
+    .field input[type="number"], .field select{
+      width:100%; padding:10px; border-radius:10px; border:1px solid color-mix(in oklab, var(--text) 16%, transparent);
+      background:transparent; color:var(--text)
+    }
+    output{font-weight:700}
+    .result{
+      margin-top:12px; padding:14px; border-radius:12px; border:1px dashed color-mix(in oklab, var(--text) 20%, transparent);
+    }
+    .result[aria-busy="true"]{opacity:.7}
+    .result.good{border-color: var(--ok)}
+    .result.warn{border-color: var(--warn)}
+    .result.bad{border-color: var(--danger)}
+    /* Checklist */
+    .checklist li{list-style:none; display:flex; align-items:center; gap:10px; margin:10px 0}
+    .checklist input[type="checkbox"]{transform: scale(1.2)}
+    .muted{color:var(--muted)}
+    footer{padding:30px 0; color:var(--muted); font-size:.95rem}
+    /* Responsive */
+    @media (max-width: 900px){
+      .card{grid-column: span 12}
+      .panel, .side{grid-column: span 12}
+      .hero{padding-top:48px}
+    }
+    @media (prefers-reduced-motion: reduce){
+      *{transition:none !important; animation:none !important}
+    }
+    /* Print */
+    @media print{
+      header, .cta, .panel .actions{display:none}
+      body{background:white; color:black}
+      .card, .panel{box-shadow:none; border-color:#ccc}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav" role="navigation" aria-label="Điều hướng">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <span>Thấu Hiểu Sức Khỏe</span>
+      </div>
+      <nav class="links" aria-label="Liên kết nhanh">
+        <a href="#y-nghia">Ý nghĩa</a> ·
+        <a href="#checkin">Check‑in</a> ·
+        <a href="#ke-hoach">Kế hoạch</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" id="y-nghia">
+      <span class="pill">Chủ đề</span>
+      <h1>Hiểu cơ thể & tâm trí để sống chủ động, khỏe mạnh, hạnh phúc.</h1>
+      <p>Trang này giúp bạn nắm 3 trụ cột: <strong>thể chất</strong>, <strong>tinh thần</strong>, <strong>lối sống</strong> — đồng thời có công cụ <em>check‑in</em> nhanh mỗi ngày và danh sách việc làm theo.</p>
+      <div class="cta">
+        <a class="btn" href="#checkin">Bắt đầu check‑in</a>
+        <a class="btn secondary" href="#ke-hoach">Lập kế hoạch 7 ngày</a>
+      </div>
+    </section>
+
+    <section aria-labelledby="cot-loi">
+      <h2 id="cot-loi" class="muted">Ba trụ cột</h2>
+      <div class="grid" role="list">
+        <article class="card" role="listitem" aria-labelledby="tc">
+          <h3 id="tc">Thể chất</h3>
+          <p>Ngủ đủ, ăn đủ chất, vận động vừa sức, khám định kỳ.</p>
+          <div class="kpis" aria-label="Gợi ý mục tiêu">
+            <div class="kpi" title="Ngủ 7–9 giờ">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M3 4h10l-4 6h6L9 20v-6H3z"/></svg> 7–9h
+            </div>
+            <div class="kpi" title="Vận động 150 phút/tuần">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M17 4a2 2 0 110 4 2 2 0 010-4zM6 8l4-1 3 2 3 1 2 3-2 1-2-2-3-1-3 5H5l2-8z"/></svg> 150'/tuần
+            </div>
+            <div class="kpi" title="Uống ~2 lít/ngày (tùy người)">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M7 2h10l-1 6v11a3 3 0 01-3 3H11a3 3 0 01-3-3V8L7 2z"/></svg> ~2L/ngày
+            </div>
+          </div>
+        </article>
+        <article class="card" role="listitem" aria-labelledby="tt">
+          <h3 id="tt">Tinh thần</h3>
+          <p>Nhận diện cảm xúc, quản lý stress, kết nối xã hội, biết khi nào cần giúp đỡ.</p>
+          <p class="muted">Cảm xúc có tên, giải pháp có đường.</p>
+        </article>
+        <article class="card" role="listitem" aria-labelledby="ls">
+          <h3 id="ls">Lối sống</h3>
+          <p>Thói quen nhỏ lặp lại mỗi ngày tạo nên khác biệt lớn: ngủ đúng giờ, ăn chậm, đi bộ ngắn sau bữa ăn, tránh thuốc lá, hạn chế rượu.</p>
+          <p class="muted">Tiến bộ 1%/ngày &gt; hoàn hảo nhất thời.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="checkin" aria-labelledby="checkin-title">
+      <h2 id="checkin-title" class="muted">Check‑in nhanh hôm nay</h2>
+      <div class="grid">
+        <form class="panel" aria-describedby="desc-checkin">
+          <p id="desc-checkin" class="muted">Điền vài thông tin để nhận gợi ý cá nhân hoá (dữ liệu lưu trên trình duyệt của bạn).</p>
+          <div class="field">
+            <label for="sleep">Bạn ngủ bao nhiêu giờ đêm qua? <output id="sleepOut">7</output>h</label>
+            <input id="sleep" name="sleep" type="range" min="0" max="12" value="7" step="0.5" aria-valuetext="7 giờ">
+          </div>
+          <div class="field">
+            <label for="mood">Tâm trạng hiện tại</label>
+            <select id="mood" name="mood" aria-label="Chọn tâm trạng">
+              <option value="great">Tuyệt vời</option>
+              <option value="ok" selected>Ổn</option>
+              <option value="low">Thấp</option>
+              <option value="stressed">Căng thẳng</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="move">Bạn vận động hôm nay (phút)?</label>
+            <input id="move" name="move" type="number" min="0" max="600" value="20" inputmode="numeric">
+          </div>
+          <div class="field">
+            <label for="water">Bạn đã uống nước (cốc ~250ml)?</label>
+            <input id="water" name="water" type="number" min="0" max="30" value="4" inputmode="numeric">
+          </div>
+          <div class="actions">
+            <button type="button" class="btn" id="calc">Nhận gợi ý</button>
+            <button type="reset" class="btn secondary" id="reset">Đặt lại</button>
+          </div>
+          <div class="result" id="result" role="status" aria-live="polite"></div>
+        </form>
+
+        <aside class="side">
+          <div class="card">
+            <h3>Mẹo nhanh</h3>
+            <ul>
+              <li>Thiết lập giờ ngủ cố định (+/- 30 phút).</li>
+              <li>Đi bộ 5–10' sau bữa chính giúp đường huyết ổn hơn.</li>
+              <li>Hít thở 2–4 phút khi căng thẳng (box/4‑7‑8).</li>
+              <li>Ưu tiên đạm và rau trước tinh bột khi đói.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Nhắc nhở 20‑20‑20</h3>
+            <p>Mắt nghỉ ngơi: cứ 20 phút nhìn màn hình, hãy nhìn vật cách 20 feet (~6m) trong 20 giây.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="ke-hoach" aria-labelledby="plan-title">
+      <h2 id="plan-title" class="muted">Kế hoạch hành động 7 ngày</h2>
+      <div class="grid">
+        <div class="panel" aria-label="Danh sách mục tiêu">
+          <p class="muted">Chọn 3–5 mục tiêu nhỏ. Tiến độ sẽ được lưu cục bộ (localStorage).</p>
+          <ul class="checklist" id="todos">
+            <!-- goals will render here -->
+          </ul>
+          <div class="actions">
+            <button class="btn" id="add">Thêm mục tiêu</button>
+            <button class="btn secondary" id="clear">Xóa đã hoàn thành</button>
+          </div>
+        </div>
+        <div class="side">
+          <article class="card">
+            <h3>Gợi ý mục tiêu</h3>
+            <ul>
+              <li>Ngủ trước 23:00 trong 5/7 ngày.</li>
+              <li>Uống 8 cốc nước/ngày.</li>
+              <li>Đi bộ 6.000–8.000 bước/ngày.</li>
+              <li>Không caffeine sau 14:00.</li>
+              <li>Viết 3 dòng “tri ân” mỗi tối.</li>
+              <li>Gặp gỡ bạn bè/người thân 1 lần.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="resources">
+      <h2 id="resources" class="muted">Nguồn tham khảo đáng tin</h2>
+      <p class="muted">Hãy tham vấn bác sĩ khi có vấn đề sức khỏe. Thông tin trên trang chỉ mang tính giáo dục.</p>
+      <ul>
+        <li>Ngủ: Khuyến nghị 7–9h cho người trưởng thành (có thể thay đổi tùy cá nhân).</li>
+        <li>Vận động: Mục tiêu phổ biến ~150 phút/tuần mức vừa (tham khảo WHO/CDC).</li>
+        <li>Uống nước: Tùy cân nặng, khí hậu, mức vận động; không có chuẩn duy nhất.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      © <span id="year"></span> Thấu Hiểu Sức Khỏe — Thiết kế tối giản, chạy hoàn toàn trên trình duyệt. 
+    </div>
+  </footer>
+
+  <script>
+    // Helpers
+    const $ = (q,ctx=document)=>ctx.querySelector(q);
+    const $$ = (q,ctx=document)=>Array.from(ctx.querySelectorAll(q));
+
+    // Year
+    $('#year').textContent = new Date().getFullYear();
+
+    // Check-in logic
+    const sleep = $('#sleep'), sleepOut = $('#sleepOut');
+    const mood = $('#mood'), move = $('#move'), water = $('#water');
+    const result = $('#result'), btn = $('#calc'), resetBtn = $('#reset');
+    const clamp = (v,min,max)=>Math.max(min, Math.min(max, v));
+
+    sleep.addEventListener('input', e => { sleepOut.textContent = e.target.value; e.target.setAttribute('aria-valuetext', e.target.value + ' giờ'); });
+
+    function score(){
+      const s = parseFloat(sleep.value);      // 0..12
+      const m = parseInt(move.value||0,10);   // minutes
+      const w = parseInt(water.value||0,10);  // cups
+      let pts = 0;
+
+      // Sleep — optimal around 7-9
+      if(s >= 7 && s <= 9) pts += 40;
+      else if(s >= 6 && s < 7 || s > 9 && s <= 10) pts += 25;
+      else pts += 10;
+
+      // Move — scaled to 30 mins/day
+      pts += clamp((m/30)*30, 0, 30);
+
+      // Water — scaled to 8 cups/day (approx)
+      pts += clamp((w/8)*20, 0, 20);
+
+      // Mood effect
+      const moodVal = mood.value;
+      if(moodVal === 'great') pts += 10;
+      if(moodVal === 'ok') pts += 6;
+      if(moodVal === 'low') pts += 2;
+      if(moodVal === 'stressed') pts += 1;
+
+      return Math.round(clamp(pts, 0, 100));
+    }
+
+    function advice(s){
+      const tips = [];
+      if (parseFloat(sleep.value) < 7) tips.push('Tối nay ưu tiên ngủ sớm (+30–60 phút).');
+      if (parseFloat(sleep.value) > 9) tips.push('Giữ lịch ngủ ổn định; hạn chế ngủ nướng quá lâu.');
+      if (parseInt(move.value||0,10) < 30) tips.push('Thêm 10–15 phút đi bộ nhẹ sau bữa tối.');
+      if (parseInt(water.value||0,10) < 6) tips.push('Bổ sung 1–2 cốc nước rải trong ngày.');
+      if (mood.value === 'stressed' || mood.value === 'low') tips.push('Thử hít thở 4‑7‑8 hoặc gọi cho một người bạn.');
+      if (!tips.length) tips.push('Tuyệt vời! Duy trì nhịp độ hiện tại và lắng nghe cơ thể.');
+      return tips;
+    }
+
+    btn.addEventListener('click', () => {
+      result.setAttribute('aria-busy','true');
+      const s = score();
+      const tips = advice(s);
+      result.className = 'result';
+      result.classList.add(s >= 75 ? 'good' : s >= 50 ? 'warn' : 'bad');
+      result.innerHTML = `<strong>Điểm cân bằng hôm nay: ${s}/100</strong><br><ul>${tips.map(t=>`<li>${t}</li>`).join('')}</ul>`;
+      result.removeAttribute('aria-busy');
+      // Save last check-in
+      localStorage.setItem('checkin', JSON.stringify({sleep:sleep.value, mood:mood.value, move:move.value, water:water.value, score:s, when: Date.now()}));
+    });
+
+    resetBtn.addEventListener('click', () => {
+      result.textContent='';
+      result.className='result';
+      localStorage.removeItem('checkin');
+    });
+
+    // Restore last check-in
+    const saved = localStorage.getItem('checkin');
+    if(saved){
+      try{
+        const d = JSON.parse(saved);
+        sleep.value = d.sleep; sleepOut.textContent = d.sleep;
+        mood.value = d.mood; move.value = d.move; water.value = d.water;
+      }catch{}
+    }
+
+    // Checklist
+    const TODOS_KEY = 'health_todos_v1';
+    const defaultGoals = [
+      'Ngủ trước 23:00 (5/7 ngày)',
+      'Uống 8 cốc nước/ngày',
+      'Đi bộ 7.000 bước/ngày',
+      'Không caffeine sau 14:00',
+      'Viết 3 điều biết ơn mỗi tối'
+    ];
+
+    const todosEl = $('#todos');
+    function loadTodos(){
+      const raw = localStorage.getItem(TODOS_KEY);
+      let items = raw ? JSON.parse(raw) : defaultGoals.map((t,i)=>({id:i+1, text:t, done:false}));
+      return items;
+    }
+    function saveTodos(items){ localStorage.setItem(TODOS_KEY, JSON.stringify(items)); }
+    function renderTodos(){
+      const items = loadTodos();
+      todosEl.innerHTML = '';
+      items.forEach(item => {
+        const li = document.createElement('li');
+        li.innerHTML = `
+          <input id="todo-${item.id}" type="checkbox" ${item.done?'checked':''} aria-label="Hoàn thành: ${item.text}">
+          <label for="todo-${item.id}" style="flex:1">${item.text}</label>
+          <button aria-label="Xóa mục tiêu" data-id="${item.id}" class="btn secondary" style="padding:6px 10px">Xóa</button>
+        `;
+        todosEl.appendChild(li);
+      });
+    }
+    function addTodo(text){
+      const items = loadTodos();
+      const id = items.length ? Math.max(...items.map(i=>i.id))+1 : 1;
+      items.push({id, text, done:false}); saveTodos(items); renderTodos();
+    }
+    function setDone(id, done){
+      const items = loadTodos().map(i => i.id===id? {...i, done}: i);
+      saveTodos(items); renderTodos();
+    }
+    function removeTodo(id){
+      const items = loadTodos().filter(i => i.id!==id);
+      saveTodos(items); renderTodos();
+    }
+    function clearCompleted(){
+      const items = loadTodos().filter(i => !i.done);
+      saveTodos(items); renderTodos();
+    }
+
+    // Init render
+    renderTodos();
+
+    // Events
+    todosEl.addEventListener('change', e => {
+      if(e.target.matches('input[type="checkbox"]')){
+        const id = parseInt(e.target.id.replace('todo-',''),10);
+        setDone(id, e.target.checked);
+      }
+    });
+    todosEl.addEventListener('click', e => {
+      if(e.target.matches('button[data-id]')){
+        const id = parseInt(e.target.getAttribute('data-id'),10);
+        removeTodo(id);
+      }
+    });
+    $('#add').addEventListener('click', () => {
+      const text = prompt('Nhập mục tiêu (ngắn gọn, đo lường được):');
+      if(text && text.trim().length){ addTodo(text.trim()); }
+    });
+    $('#clear').addEventListener('click', clearCompleted);
+
+    // Keyboard: focus skip
+    document.addEventListener('keydown', (e)=>{
+      if(e.key==='/' && !/input|select|textarea/i.test(document.activeElement.tagName)){
+        e.preventDefault(); $('#mood').focus();
+      }
+    });
+  </script>
+</body>
+</html>
+"""
+path = "/mnt/data/index.html"
+with open(path, "w", encoding="utf-8") as f:
+    f.write(html_content)
+path
